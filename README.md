@@ -4,79 +4,54 @@
 
 ## 1. Project Overview
 
-NYC Mobility & Environmental Analytics is an end-to-end data engineering and analytics project built using Microsoft Fabric.
+NYC Mobility & Environmental Analytics is an end-to-end data engineering and analytics project built using Microsoft Fabric. It combines NYC Yellow Taxi trip data, PM2.5 air-quality measurements, foreign exchange rates, and economic indicators to support analysis of urban mobility, environmental conditions, and economic context.
 
-The project combines NYC Yellow Taxi trip data, air quality measurements, foreign exchange rates, and economic indicators to provide insights into urban mobility, environmental conditions, and economic trends.
-
-The solution follows the Medallion Architecture (Bronze, Silver, and Gold) and integrates data engineering, data warehousing, semantic modeling, and business intelligence.
+The solution follows the Medallion Architecture (Bronze, Silver, and Gold) and brings together data ingestion, transformation, orchestration, warehousing, semantic modeling, and Power BI reporting.
 
 ## 2. Project Objectives
 
-- Build an automated end-to-end data engineering pipeline.
+- Build an orchestrated end-to-end data engineering workflow.
 - Ingest data from multiple external sources.
 - Clean and transform raw datasets.
 - Implement a scalable Medallion Architecture.
 - Build analytical fact and dimension tables.
-- Create a centralized SQL Data Warehouse.
+- Load curated data into a centralized SQL Data Warehouse.
 - Develop a Direct Lake semantic model.
 - Build an interactive Power BI dashboard.
-- Maintain project code and definitions in GitHub.
+- Maintain project definitions and code in GitHub.
 
 ## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Microsoft Fabric | Unified analytics platform |
-| Fabric Lakehouse | Data storage |
+| Fabric Lakehouse | Data storage across Bronze, Silver, and Gold layers |
 | Fabric Notebooks | Data ingestion and transformation |
 | Fabric Data Pipelines | Workflow orchestration |
-| Python | Data processing |
+| Python | Data processing and API ingestion |
 | PySpark | Large-scale data transformation |
-| SQL | Data analysis and warehouse queries |
+| SQL | Warehouse querying and analysis |
 | Power BI | Interactive reporting |
 | Direct Lake | Semantic model storage mode |
 | GitHub | Version control and source backup |
 
 ## 4. Data Sources
 
-The project integrates the following data sources:
-
-### NYC Yellow Taxi
-Provides taxi trip records, including pickup dates, locations, passengers, distances, and fare information.
-
-### OpenAQ
-Provides PM2.5 air quality measurements for environmental analysis.
-
-### European Central Bank (ECB)
-Provides foreign exchange rates used for currency conversion and financial analysis.
-
-### World Bank
-Provides GDP indicators for economic trend analysis.
-
-### NYC Taxi Zone Lookup
-Provides taxi zone identifiers and location information for geographic analysis.
+- **NYC Yellow Taxi:** Trip records including pickup dates, locations, passenger counts, distances, and fare information.
+- **OpenAQ:** PM2.5 air-quality measurements for environmental analysis.
+- **European Central Bank (ECB):** Foreign exchange-rate data.
+- **World Bank:** GDP indicators for economic context.
+- **NYC Taxi Zone Lookup:** Taxi zone identifiers and location information for geographic analysis.
 
 ## 5. Data Architecture
 
-The project follows the Medallion Architecture.
+The project follows the Medallion Architecture:
 
 **Bronze → Silver → Gold → Data Warehouse → Semantic Model → Power BI Dashboard**
 
-### Bronze Layer
-- Ingest raw NYC Yellow Taxi data.
-- Ingest OpenAQ air quality measurements.
-- Ingest ECB exchange rate data.
-- Ingest World Bank GDP indicators.
-- Ingest NYC Taxi Zone lookup data.
-
-### Silver Layer
-- Clean and transform raw datasets.
-- Handle missing and invalid values.
-- Standardize data types.
-- Prepare analytical datasets.
-
-### Gold Layer
-Create business-ready fact and dimension tables.
+- **Bronze:** Ingest raw NYC Yellow Taxi, OpenAQ, ECB, World Bank, and NYC Taxi Zone lookup data.
+- **Silver:** Clean and transform raw datasets, handle missing and invalid values according to transformation logic, and standardize data types.
+- **Gold:** Create business-ready fact and dimension tables for reporting and analysis.
 
 ## 6. Gold Data Model
 
@@ -84,8 +59,8 @@ Create business-ready fact and dimension tables.
 
 | Table | Description |
 |---|---|
-| FactTaxiDaily | Daily taxi activity, revenue, distance, and passenger metrics |
-| FactAirQualityDaily | Daily PM2.5 air quality measurements |
+| FactTaxiDaily | Daily taxi activity, revenue, distance, passenger, and fare metrics |
+| FactAirQualityDaily | Daily PM2.5 air-quality measurements |
 
 ### Dimension Tables
 
@@ -99,96 +74,107 @@ Create business-ready fact and dimension tables.
 
 ## 7. Data Warehouse
 
-The project uses a Microsoft Fabric Data Warehouse for centralized analytical querying.
+The project uses the Microsoft Fabric Warehouse **NYC_Mobility_Warehouse** for centralized analytical querying.
 
-SQL views support reporting and analytical use cases, including:
+The warehouse tables and recorded row counts are:
 
-- Taxi revenue converted between USD and EUR.
-- Taxi activity analysis.
-- Geographic revenue analysis.
-- Foreign exchange rate analysis.
+| Table | Rows |
+|---|---:|
+| FactTaxiDaily | 7,519 |
+| FactAirQualityDaily | 31 |
+| DimDate | 33 |
+| DimZone | 262 |
+| DimFX | 7,137 |
+| DimGDP | 66 |
+| DimYear | 67 |
+
+SQL views and queries support analytical use cases, including taxi revenue conversion between USD and EUR and taxi activity analysis.
 
 ## 8. Semantic Model
 
-A Direct Lake semantic model connects the Gold analytical tables.
+The Direct Lake semantic model, **NYC_Mobility_Analytics_Model**, connects the Gold analytical tables and dimensions to support interactive reporting.
 
-The model includes relationships between fact and dimension tables to support interactive reporting.
+Key measures include Total Revenue, Total Trips, Total Passengers, Average Fare, Average Trip Distance, Average Trip Duration, Total Distance, and Average PM2.5.
 
-Key analytical measures include:
+Average Fare is calculated as total revenue divided by total trips, providing a trip-weighted average:
 
-- Total Trips
-- Total Revenue
-- Total Passengers
-- Average Fare
-- Average Trip Distance
-- Average Trip Duration
-- Average PM2.5
+`Average Fare = DIVIDE([Total Revenue], [Total Trips])`
 
 ## 9. Power BI Dashboard
 
 **Dashboard Title:** NYC Mobility & Environmental Analytics Dashboard
 
-The dashboard focuses on:
+The report includes five KPI cards: Total Revenue, Total Trips, Total Passengers, Average Fare, and Average PM2.5.
 
-- Total Taxi Trips
-- Total Revenue
-- Total Passengers
-- Average Fare
-- Taxi Trips by Borough
-- Revenue by Borough
-- Daily Taxi Demand
-- Daily Taxi Activity Trends
-- Air Quality and PM2.5 Analysis
-- USD/EUR Exchange Rate Trends
-- GDP Trends and Economic Indicators
+Analytical visuals include:
 
-Interactive filters support analytical exploration by date, year, and borough where applicable.
+- Daily Revenue Trend
+- Daily Trips Trend
+- Trips by Borough
+- Daily PM2.5 Trend
+- Revenue by Month
+
+Interactive slicers allow filtering by **Year, Month, Borough, and Zone**.
+
+The report was checked in Reading View. KPI values and slicer interactions were verified, and selecting a borough in the borough visual was confirmed to cross-filter other visuals.
+
+### Verified KPI values
+
+The following values were recorded with report filters cleared:
+
+| KPI | Value |
+|---|---:|
+| Total Revenue | 103,257,156.18 |
+| Total Trips | 3,555,245 |
+| Total Passengers | 3,212,911 |
+| Average Fare | 29.04 |
+| Average PM2.5 | 10.21 |
+
+These values represent the verified report state at the time of documentation and may change after source refreshes or when filters are applied.
 
 ## 10. Pipeline Orchestration
 
-The project includes a master Fabric Data Pipeline:
+The master Fabric Data Pipeline is `PL_NYC_Mobility_Master`. It coordinates 17 activities:
 
-`PL_NYC_Mobility_Master`
-
-The master pipeline coordinates 17 activities, including:
-
-- NYC Taxi ingestion and transformation.
-- OpenAQ ingestion and transformation.
-- ECB exchange rate ingestion and transformation.
-- World Bank GDP ingestion and transformation.
-- NYC Taxi Zone ingestion and transformation.
-- Gold dimension and fact table creation.
-- Warehouse loading.
+1. `Invoke_Taxi_Ingestion`
+2. `Run_Taxi_Silver_Cleaning`
+3. `Run_Gold_Taxi`
+4. `Run_OpenAQ_Ingestion`
+5. `Run_OpenAQ_Cleaning`
+6. `Run_Gold_AirQuality`
+7. `Run_ECB_FX_Ingestion`
+8. `Run_ECB_FX_Cleaning`
+9. `Run_Gold_FX`
+10. `Run_WorldBank_GDP_Ingestion`
+11. `Run_GDP_Cleaning`
+12. `Run_Gold_GDP`
+13. `Run_Taxi_Zone_Ingestion`
+14. `Run_Taxi_Zone_Cleaning`
+15. `Run_Gold_DimZone_Update`
+16. `Run_Gold_DimYear`
+17. `Invoke_Warehouse_Load`
 
 Existing child pipelines:
 
 - `PL_Ingest_NYC_Taxi`
 - `PL_Load_Gold_To_Warehouse`
 
-The pipeline definition is maintained in the repository as a JSON backup.
+The master pipeline definition is maintained in this repository as a JSON source backup.
 
 ## 11. Repository Structure
 
+The repository includes the master pipeline JSON definition, Fabric notebook files, SQL query examples, and this README.
+
 ```text
 NYC-Mobility-Analytics/
-│
 ├── README.md
-│
 ├── pipeline-content.json
-│
-├── NB_01_...ipynb
-├── NB_02_...ipynb
-├── NB_03_...ipynb
-├── ...
-├── NB_15_...ipynb
-├── NB_16_Data_Quality_Validation.ipynb
-│
+├── Fabric notebook files (.ipynb)
 ├── 01_TaxiRevenue_USD_EUR.sql
-│
 └── 02_DimFX_Latest_Records.sql
 ```
 
-*Notebook filenames above are representative. Refer to the actual files in the repository for their exact names.*
+Refer to the repository file list for the exact notebook filenames.
 
 ## 12. SQL Examples
 
@@ -210,16 +196,19 @@ ORDER BY [date] DESC;
 
 ## 13. Data Quality and Validation
 
-Data quality checks are performed during the transformation process.
+The project includes a dedicated Fabric notebook, `NB_16_Data_Quality_Validation.ipynb`, for data-quality checks. Checks include missing-value and record validation, taxi date coverage, invalid or negative fare checks, non-positive trip-distance checks, location identifier validation, and validation of transformed analytical tables.
 
-Examples include:
+Recorded taxi validation results:
 
-- Checking missing values.
-- Validating taxi trip records.
-- Checking invalid fare values.
-- Validating location identifiers.
-- Checking date coverage.
-- Validating transformed analytical tables.
+| Check | Result |
+|---|---:|
+| Source/validation row count | 3,555,245 |
+| Total revenue | 103,257,156.18 |
+| Negative fare records detected | 36,708 |
+| Non-positive distance records detected | 0 |
+| Date coverage | 2025-12-31 to 2026-02-01 |
+
+The negative-fare figure is a detected validation count; it should not be interpreted as proof that all such records were removed. The validation notebook was rerun successfully after correcting an obsolete pickup timestamp column reference.
 
 ## 14. Security and Deployment Notes
 
@@ -227,33 +216,16 @@ Examples include:
 - Sensitive configuration values should be stored securely.
 - Pipeline definitions reference existing Fabric workspace item IDs.
 - Notebook and pipeline references must be verified before deployment.
-- The pipeline JSON is a source definition backup, not a standalone deployment executable.
+- The pipeline JSON is a source-definition backup, not a standalone deployment executable.
 - External API availability and data coverage may affect pipeline execution.
 
 ## 15. Project Status
 
-The project includes:
-
-- Data ingestion workflows.
-- Bronze, Silver, and Gold data layers.
-- Analytical fact and dimension tables.
-- Fabric Data Warehouse.
-- SQL analytical views.
-- Direct Lake semantic model.
-- Power BI dashboard.
-- Master pipeline orchestration.
-- GitHub source backups.
+Implemented components include multi-source data ingestion workflows; Bronze, Silver, and Gold data layers; analytical fact and dimension tables; the Fabric Data Warehouse; SQL analytical queries and views; a Direct Lake semantic model and DAX measures; an interactive Power BI dashboard with KPI cards and slicers; master pipeline orchestration with 17 activities; and GitHub source backups with a data-quality validation notebook.
 
 ## 16. Future Improvements
 
-Potential future enhancements include:
-
-- Automated data quality monitoring.
-- Improved pipeline failure notifications.
-- Historical data expansion.
-- Additional environmental indicators.
-- Advanced forecasting and predictive analytics.
-- Automated deployment and CI/CD.
+Potential future enhancements include automated data-quality monitoring and alerting, improved pipeline failure notifications, broader historical data coverage, additional environmental indicators, advanced forecasting and predictive analytics, and automated deployment and CI/CD.
 
 ## 17. Author
 
