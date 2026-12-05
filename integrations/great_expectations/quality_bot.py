@@ -54,7 +54,7 @@ def validate_dataframe(name, df):
     for expectation in checks:
         result = batch.validate(expectation)
         results.append({
-            "expectation": expectation.expectation_type,
+            "expectation": type(expectation).__name__,
             "success": bool(result.success),
             "details": str(result.result)[:500],
         })
@@ -66,6 +66,7 @@ def run_quality_report():
     for name, path in DATASETS.items():
         if not Path(path).exists():
             report["datasets"][name] = {"skipped": f"CSV not found: {path}"}
+            report["success"] = False
             continue
         df = pd.read_csv(path)
         checks = validate_dataframe(name, df)
