@@ -1,5 +1,5 @@
 requests>=2.32,<3
-influxdb-client>=1.48,<2
+influxdb3-python>=0.15,<1
 pandas>=2.2,<3
 great_expectations>=1.25,<2
 msal>=1.30,<2
