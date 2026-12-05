@@ -1,0 +1,26 @@
+name: NYC weather time-series ingestion
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ingest-weather:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install requests influxdb-client
+      - name: Fetch and write weather
+        env:
+          INFLUX_URL: \${{ secrets.INFLUX_URL }}
+          INFLUX_TOKEN: \${{ secrets.INFLUX_TOKEN }}
+          INFLUX_ORG: \${{ secrets.INFLUX_ORG }}
+          INFLUX_BUCKET: \${{ secrets.INFLUX_BUCKET }}
+        run: python integrations/grafana/weather_job.py
