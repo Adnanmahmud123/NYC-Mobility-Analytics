@@ -1,10 +1,9 @@
-"""Fetch NYC weather, enrich it, and write time-series points to InfluxDB v2."""
+"""Fetch NYC weather and write time-series points to InfluxDB 3 Cloud Serverless."""
 import os
 from datetime import datetime, timezone
 
 import requests
-from influxdb_client import InfluxDBClient, Point
-from influxdb_client.client.write_api import SYNCHRONOUS
+from influxdb_client_3 import InfluxDBClient3, Point
 
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 NYC = {"latitude": 40.7128, "longitude": -74.0060}
@@ -24,7 +23,7 @@ def fetch_weather():
 
 
 def main():
-    required = ["INFLUX_URL", "INFLUX_TOKEN", "INFLUX_ORG", "INFLUX_BUCKET"]
+    required = ["INFLUX_URL", "INFLUX_TOKEN", "INFLUX_BUCKET"]
     missing = [key for key in required if not os.getenv(key)]
     if missing:
         raise RuntimeError("Missing environment variables: " + ", ".join(missing))
@@ -35,6 +34,10 @@ def main():
     precipitation = float(weather["precipitation"])
     humidity = float(weather["relative_humidity_2m"])
     wind = float(weather["wind_speed_10m"])
+
+    timestamp = datetime.fromisoformat(weather["time"])
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
 
     point = (
         Point("nyc_weather")
@@ -47,21 +50,18 @@ def main():
         .field("wind_speed_kmh", wind)
         .field("weather_code", int(weather["weather_code"]))
         .field("apparent_temperature_delta_c", apparent - temperature)
-        .time(datetime.fromisoformat(weather["time"]).replace(tzinfo=timezone.utc))
+        .time(timestamp)
     )
 
-    with InfluxDBClient(
-        url=os.environ["INFLUX_URL"],
+    # InfluxDB 3 Cloud Serverless uses the bucket name as the database.
+    with InfluxDBClient3(
+        host=os.environ["INFLUX_URL"],
         token=os.environ["INFLUX_TOKEN"],
-        org=os.environ["INFLUX_ORG"],
+        database=os.environ["INFLUX_BUCKET"],
     ) as client:
-        writer = client.write_api(write_options=SYNCHRONOUS)
-        writer.write(
-            bucket=os.environ["INFLUX_BUCKET"],
-            org=os.environ["INFLUX_ORG"],
-            record=point,
-        )
-    print("Successfully wrote enriched NYC weather point:", weather["time"])
+        client.write(point)
+
+    print("Successfully wrote enriched NYC weather point:", timestamp.isoformat())
 
 
 if __name__ == "__main__":
