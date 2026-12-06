@@ -61,6 +61,14 @@ def validate_dataframe(name, df):
     return results
 
 
+def read_csv_safely(path):
+    """Read exported CSVs with UTF-8 first, then Windows-1252 for Excel exports."""
+    try:
+        return pd.read_csv(path, encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        return pd.read_csv(path, encoding="cp1252")
+
+
 def run_quality_report():
     report = {"project": "NYC Mobility Analytics", "datasets": {}, "success": True}
     for name, path in DATASETS.items():
@@ -68,7 +76,7 @@ def run_quality_report():
             report["datasets"][name] = {"skipped": f"CSV not found: {path}"}
             report["success"] = False
             continue
-        df = pd.read_csv(path)
+        df = read_csv_safely(path)
         checks = validate_dataframe(name, df)
         dataset_success = all(item["success"] for item in checks)
         report["datasets"][name] = {
