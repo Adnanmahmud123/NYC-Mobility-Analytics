@@ -1,0 +1,87 @@
+{
+  "project": "NYC Mobility Analytics",
+  "datasets": {
+    "taxi": {
+      "rows": 7519,
+      "columns": [
+        "date",
+        "pickup_location_id",
+        "total_trips",
+        "total_passengers",
+        "total_distance",
+        "total_revenue",
+        "avg_distance",
+        "avg_duration",
+        "avg_fare"
+      ],
+      "checks": [
+        {
+          "expectation": "ExpectTableRowCountToBeBetween",
+          "success": true,
+          "details": "{'observed_value': 7519}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToNotBeNull",
+          "success": true,
+          "details": "{'element_count': 7519, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToNotBeNull",
+          "success": true,
+          "details": "{'element_count': 7519, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToNotBeNull",
+          "success": true,
+          "details": "{'element_count': 7519, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToBeBetween",
+          "success": true,
+          "details": "{'element_count': 7519, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'missing_count': 0, 'missing_percent': 0.0, 'unexpected_percent_total': 0.0, 'unexpected_percent_nonmissing': 0.0, 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToBeBetween",
+          "success": true,
+          "details": "{'element_count': 7519, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'missing_count': 0, 'missing_percent': 0.0, 'unexpected_percent_total': 0.0, 'unexpected_percent_nonmissing': 0.0, 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToBeBetween",
+          "success": true,
+          "details": "{'element_count': 7519, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'missing_count': 375, 'missing_percent': 4.987365341135789, 'unexpected_percent_total': 0.0, 'unexpected_percent_nonmissing': 0.0, 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        }
+      ],
+      "success": true
+    },
+    "air_quality": {
+      "rows": 31,
+      "columns": [
+        "date",
+        "location_id",
+        "location_name",
+        "sensor_id",
+        "parameter",
+        "unit",
+        "avg_value",
+        "min_value",
+        "max_value",
+        "coverage_percent",
+        "measurement_count"
+      ],
+      "checks": [
+        {
+          "expectation": "ExpectTableRowCountToBeBetween",
+          "success": true,
+          "details": "{'observed_value': 31}"
+        },
+        {
+          "expectation": "ExpectColumnValuesToNotBeNull",
+          "success": true,
+          "details": "{'element_count': 31, 'unexpected_count': 0, 'unexpected_percent': 0.0, 'partial_unexpected_list': [], 'partial_unexpected_counts': [], 'partial_unexpected_index_list': []}"
+        }
+      ],
+      "success": true
+    }
+  },
+  "success": true
+}
