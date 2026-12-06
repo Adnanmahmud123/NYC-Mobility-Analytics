@@ -9,8 +9,8 @@ import pandas as pd
 import requests
 
 DATASETS = {
-    "taxi": os.getenv("TAXI_CSV", "data/FactTaxiDaily.csv"),
-    "air_quality": os.getenv("AIR_QUALITY_CSV", "data/FactAirQualityDaily.csv"),
+    "taxi": os.getenv("TAXI_CSV", "integrations/data/FactTaxiDaily.csv"),
+    "air_quality": os.getenv("AIR_QUALITY_CSV", "integrations/data/FactAirQualityDaily.csv"),
 }
 
 
